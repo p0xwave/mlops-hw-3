@@ -1,0 +1,9 @@
+{"db":true,"tools":true,"llm":true,"config":"baseline"}
+Согласно документу [deleted_retention@2], корзина на Team хранит удалённые файлы в течение 30 дней.
+{'ttft': 1.7960537970002406, 'start': '79aa49b5-37f3-4a19-8ff3-214b6160f0df', 'status': 'done', 'error': None, 'duration': 2.572831524999856}
+{"db":true,"tools":true,"llm":true,"config":"candidate"}
+Согласно документу [deleted_retention@2], корзина на Team хранит удалённые файлы в течение 30 дней.
+{'ttft': 0.027873847000137175, 'start': '79aa49b5-37f3-4a19-8ff3-214b6160f0df', 'status': 'done', 'replay': True, 'duration': 0.028071433000150137}
+{"db":true,"tools":true,"llm":true,"config":"baseline"}
+Согласно документу [deleted_retention@2], корзина на Team хранит удалённые файлы в течение 30 дней.
+{'ttft': 0.02997091100041871, 'start': '79aa49b5-37f3-4a19-8ff3-214b6160f0df', 'status': 'done', 'replay': True, 'duration': 0.03025796400015679}
