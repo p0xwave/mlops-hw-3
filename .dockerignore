@@ -1,0 +1,10 @@
+*
+!agent/
+!data/
+!scripts/
+!configs/
+!tests/
+!tools/
+!pyproject.toml
+!uv.lock
+**/__pycache__

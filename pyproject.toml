@@ -1,0 +1,18 @@
+[project]
+name = "nimbusdesk"
+version = "0.1.0"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+ "fastapi","uvicorn","psycopg[binary]","onnxruntime","tokenizers","numpy",
+ "openai<3","httpx","pydantic-settings","opentelemetry-sdk","opentelemetry-exporter-otlp-proto-http"
+]
+[dependency-groups]
+dev = ["pytest","pytest-asyncio","ruff","pyright"]
+[tool.pyright]
+venvPath = "."
+venv = ".venv"
+include = ["agent","scripts","tests"]
+[tool.pytest.ini_options]
+pythonpath = ["."]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"

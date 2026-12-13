@@ -1,0 +1,95 @@
+name: nimbus-hw3
+
+services:
+  db:
+    image: pgvector/pgvector:0.8.1-pg17
+    environment:
+      POSTGRES_USER: nimbus
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "127.0.0.1:15433:5432"
+    volumes:
+      - postgres:/var/lib/postgresql/data
+      - ./agent/schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
+    healthcheck:
+      test:
+        - CMD
+        - pg_isready
+        - -U
+        - nimbus
+        - -h
+        - 127.0.0.1
+      interval: 2s
+      timeout: 3s
+      retries: 25
+
+  jaeger:
+    image: jaegertracing/all-in-one:1.69.0
+    ports:
+      - "127.0.0.1:16687:16686"
+      - "127.0.0.1:14318:4318"
+
+  tools:
+    image: nimbus-hw3:local
+    command: uvicorn agent.domain:app --port 18081 --no-access-log
+    network_mode: host
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql://nimbus:${POSTGRES_PASSWORD}@127.0.0.1:15433/nimbus
+      OTLP_URL: http://127.0.0.1:14318/v1/traces
+      CONFIG: ${CONFIG:-baseline}
+      REVISION: ${REVISION:-local}
+      EMBED_DIR: /models
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - >-
+          import urllib.request;
+          urllib.request.urlopen('http://127.0.0.1:18081/health')
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  agent:
+    image: nimbus-hw3:local
+    build:
+      context: .
+      network: host
+    command: uvicorn agent.app:app --port 18080 --no-access-log
+    network_mode: host
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql://nimbus:${POSTGRES_PASSWORD}@127.0.0.1:15433/nimbus
+      OTLP_URL: http://127.0.0.1:14318/v1/traces
+      CONFIG: ${CONFIG:-baseline}
+      REVISION: ${REVISION:-local}
+      EMBED_DIR: /models
+    volumes:
+      - ./.local/e5:/models:ro
+      - ./reports:/app/reports
+    depends_on:
+      tools:
+        condition: service_healthy
+      jaeger:
+        condition: service_started
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - >-
+          import urllib.request;
+          urllib.request.urlopen('http://127.0.0.1:18080/health')
+      interval: 3s
+      timeout: 6s
+      retries: 20
+
+volumes:
+  postgres:
